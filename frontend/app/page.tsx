@@ -6,7 +6,7 @@ import { bulkAction, fetchSetups, restoreFromTrash, updateUsage } from "@/lib/ap
 import { copyText } from "@/lib/clipboard";
 import ExportButton from "@/components/ExportButton";
 import Badge, { BADGE_COLORS } from "@/components/Badge";
-import CriticalityBadge, { criticalityInfo } from "@/components/Criticality";
+import CriticalityBadge, { CRITICALITY, criticalityInfo } from "@/components/Criticality";
 import UsageDialog, { type UsageValue } from "@/components/UsageDialog";
 import { useUi } from "@/components/UiProvider";
 import { useCurrentUser } from "@/lib/useCurrentUser";
@@ -46,6 +46,9 @@ export default function HomePage() {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<Sort>(null);
   const [tag, setTag] = useState("");
+  const [crit, setCrit] = useState("");
+  const [chamberF, setChamberF] = useState("");
+  const [usage, setUsage] = useState("");
   const [urlReady, setUrlReady] = useState(false);
   const [newSetupId, setNewSetupId] = useState<string | null>(null);
   const [selected, setSelected] = useState<Set<number>>(new Set());
@@ -57,6 +60,9 @@ export default function HomePage() {
     const params = new URLSearchParams(window.location.search);
     setQuery(params.get("q") ?? "");
     setTag(params.get("tag") ?? "");
+    setCrit(params.get("crit") ?? "");
+    setChamberF(params.get("chamber") ?? "");
+    setUsage(params.get("usage") ?? "");
     const [key, dir] = (params.get("sort") ?? "").split(":");
     if ((SORT_KEYS as string[]).includes(key)) setSort({ key: key as SortKey, dir: dir === "desc" ? -1 : 1 });
     setUrlReady(true);
@@ -76,10 +82,13 @@ export default function HomePage() {
     const params = new URLSearchParams();
     if (query.trim()) params.set("q", query.trim());
     if (tag) params.set("tag", tag);
+    if (crit) params.set("crit", crit);
+    if (chamberF) params.set("chamber", chamberF);
+    if (usage) params.set("usage", usage);
     if (sort) params.set("sort", sort.key + ":" + (sort.dir === 1 ? "asc" : "desc"));
     const qs = params.toString();
     window.history.replaceState(null, "", window.location.pathname + (qs ? "?" + qs : ""));
-  }, [query, tag, sort, urlReady]);
+  }, [query, tag, crit, chamberF, usage, sort, urlReady]);
 
   const all = setups ?? [];
 
@@ -87,7 +96,10 @@ export default function HomePage() {
     const raw = query.trim().toLowerCase();
     const list = all.filter((s: any) =>
       (!raw || s.name.toLowerCase().includes(raw) || (s.tags || []).some((t: string) => t.toLowerCase().includes(raw))) &&
-      (!tag || (s.tags || []).includes(tag)));
+      (!tag || (s.tags || []).includes(tag)) &&
+      (!crit || String(s.criticality) === crit) &&
+      (!chamberF || (chamberF === "yes") === !!s.chamber) &&
+      (!usage || (usage === "free" ? !s.used_by : usage === "busy" ? !!s.used_by : isOverdue(s))));
     if (!sort) return list;
     const { key, dir } = sort;
     return [...list].sort((x: any, y: any) => {
@@ -95,7 +107,7 @@ export default function HomePage() {
       if (typeof a === "number" && typeof b === "number") return dir * (a - b);
       return dir * String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: "base" });
     });
-  }, [all, query, sort, tag]);
+  }, [all, query, sort, tag, crit, chamberF, usage]);
 
   const allTags: string[] = useMemo(
     () => Array.from(new Set<string>(all.flatMap((s: any) => s.tags || []))).sort((a, b) => a.localeCompare(b)),
@@ -235,6 +247,21 @@ export default function HomePage() {
           onChange={(e) => setQuery(e.target.value)}
         />
         <span>{shown.length} of {all.length}</span>
+        <select aria-label="Filter by criticality" style={{ width: "auto", margin: 0 }} value={crit} onChange={(e) => setCrit(e.target.value)}>
+          <option value="">Any criticality</option>
+          {CRITICALITY.map((c) => <option key={c.level} value={String(c.level)}>{c.level} · {c.label}</option>)}
+        </select>
+        <select aria-label="Filter by chamber" style={{ width: "auto", margin: 0 }} value={chamberF} onChange={(e) => setChamberF(e.target.value)}>
+          <option value="">Chamber: any</option>
+          <option value="yes">Chamber: yes</option>
+          <option value="no">Chamber: no</option>
+        </select>
+        <select aria-label="Filter by status" style={{ width: "auto", margin: 0 }} value={usage} onChange={(e) => setUsage(e.target.value)}>
+          <option value="">Status: any</option>
+          <option value="free">Free</option>
+          <option value="busy">In use</option>
+          <option value="overdue">Overdue</option>
+        </select>
         {allTags.map((t) => (
           <button
             key={t}
@@ -245,8 +272,8 @@ export default function HomePage() {
             {t}
           </button>
         ))}
-        {(query || tag || sort) && (
-          <button className="secondary" style={{ padding: "2px 10px" }} onClick={() => { setQuery(""); setTag(""); setSort(null); }}>
+        {(query || tag || crit || chamberF || usage || sort) && (
+          <button className="secondary" style={{ padding: "2px 10px" }} onClick={() => { setQuery(""); setTag(""); setCrit(""); setChamberF(""); setUsage(""); setSort(null); }}>
             ✕ Reset
           </button>
         )}
