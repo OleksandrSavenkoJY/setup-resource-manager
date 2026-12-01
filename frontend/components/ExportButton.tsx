@@ -16,7 +16,7 @@ const SCOPES = [
 const row = { display: "flex", gap: 8, alignItems: "center", margin: 0 } as const;
 const box = { width: 16, height: 16, margin: 0, padding: 0, flexShrink: 0 } as const;
 
-export default function ExportButton({ setups }: { setups: SetupRef[] }) {
+export default function ExportButton({ setups, fixed = false }: { setups: SetupRef[]; fixed?: boolean }) {
   const me = useCurrentUser();
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<number[]>([]);
@@ -26,8 +26,8 @@ export default function ExportButton({ setups }: { setups: SetupRef[] }) {
   const [error, setError] = useState("");
 
   useEscape(open && !busy, () => setOpen(false));
-  const single = setups.length === 1;
-  const ids = single ? [setups[0].id] : selected;
+  const single = fixed || setups.length === 1;
+  const ids = single ? setups.map((s) => s.id) : selected;
 
   const openDialog = () => {
     setSelected([]);
@@ -96,7 +96,7 @@ export default function ExportButton({ setups }: { setups: SetupRef[] }) {
                 </div>
               </div>
             )}
-            {single && <div><b>{setups[0].name}</b></div>}
+            {single && <div><b>{setups.length === 1 ? setups[0].name : setups.length + " setups selected"}</b></div>}
 
             <b>What to export</b>
             <label style={row}>

@@ -224,7 +224,7 @@ export default function HomePage() {
             <button>＋ Create new setup</button>
           </Link>
         )}
-        <ExportButton setups={all} />
+        {!isAdmin && <ExportButton setups={all} />}
       </div>
 
       <div className="card" style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
@@ -259,7 +259,7 @@ export default function HomePage() {
           <button className="secondary" onClick={() => release(Array.from(selected))}>Release</button>
           <button className="secondary" onClick={() => tagBulk("add_tag")}>＋ Tag</button>
           <button className="secondary" onClick={() => tagBulk("remove_tag")}>− Tag</button>
-          <ExportButton setups={chosen} />
+          <ExportButton setups={chosen} fixed />
           <button className="secondary" onClick={() => deleteBulk(Array.from(selected))}>🗑 Delete</button>
           <button className="secondary" onClick={() => setSelected(new Set())}>Clear</button>
         </div>
