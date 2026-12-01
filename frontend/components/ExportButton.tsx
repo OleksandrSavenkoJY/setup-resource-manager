@@ -16,7 +16,7 @@ const SCOPES = [
 const row = { display: "flex", gap: 8, alignItems: "center", margin: 0 } as const;
 const box = { width: 16, height: 16, margin: 0, padding: 0, flexShrink: 0 } as const;
 
-export default function ExportButton({ setups, fixed = false }: { setups: SetupRef[]; fixed?: boolean }) {
+export default function ExportButton({ setups, fixed = false, label = "Export" }: { setups: SetupRef[]; fixed?: boolean; label?: string }) {
   const me = useCurrentUser();
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<number[]>([]);
@@ -54,8 +54,8 @@ export default function ExportButton({ setups, fixed = false }: { setups: SetupR
 
   return (
     <>
-      <button type="button" className="secondary" onClick={openDialog}>
-        Export
+      <button type="button" className="secondary" disabled={setups.length === 0} onClick={openDialog}>
+        {label}
       </button>
       {open && (
         <div

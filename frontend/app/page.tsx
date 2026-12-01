@@ -135,6 +135,8 @@ export default function HomePage() {
   const selectedShown = shownIds.filter((id) => selected.has(id));
   const allShownSelected = shownIds.length > 0 && selectedShown.length === shownIds.length;
   const chosen = all.filter((s: any) => selected.has(s.id));
+  // Checked rows win; otherwise everything the current filters show.
+  const exportSet = chosen.length ? chosen : shown;
 
   const toggleOne = (id: number) =>
     setSelected((cur) => {
@@ -236,7 +238,7 @@ export default function HomePage() {
             <button>＋ Create new setup</button>
           </Link>
         )}
-        {!isAdmin && <ExportButton setups={all} />}
+        <ExportButton setups={exportSet} fixed label={"Export (" + exportSet.length + (chosen.length ? " selected" : " shown") + ")"} />
       </div>
 
       <div className="card" style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
@@ -286,7 +288,6 @@ export default function HomePage() {
           <button className="secondary" onClick={() => release(Array.from(selected))}>Release</button>
           <button className="secondary" onClick={() => tagBulk("add_tag")}>＋ Tag</button>
           <button className="secondary" onClick={() => tagBulk("remove_tag")}>− Tag</button>
-          <ExportButton setups={chosen} fixed />
           <button className="secondary" onClick={() => deleteBulk(Array.from(selected))}>🗑 Delete</button>
           <button className="secondary" onClick={() => setSelected(new Set())}>Clear</button>
         </div>
