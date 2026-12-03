@@ -152,12 +152,16 @@ export default function HomePage() {
     });
 
   async function copyInfo(s: any) {
+    const withPfa = (s.devices ?? []).filter((d: any) => d.pfa_ip);
+    const pfa = withPfa.find((d: any) => /mgmt/i.test(d.notes ?? "")) ?? withPfa[0];
     const text = [
       s.name,
       "Criticality: " + criticalityInfo(s.criticality).label,
       "Chamber: " + (s.chamber ? "yes" : "no"),
       "Status: " + statusText(s),
-      (s.tags || []).length ? "Tags: " + s.tags.join(", ") : "",
+      "Outlets: " + s.outlets_used,
+      "Tags: " + ((s.tags || []).length ? s.tags.join(", ") : "-"),
+      "PFA: " + (pfa ? "http://" + pfa.pfa_ip + ":8080" : "-"),
       window.location.origin + "/setups/" + s.id,
     ].filter(Boolean).join("\n");
     await copyText(text);
