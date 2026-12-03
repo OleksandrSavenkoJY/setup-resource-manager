@@ -214,6 +214,18 @@ export default function SetupDetailsClient({ setup, prompt, diagram: initialDiag
 
   return (
     <main style={{ maxWidth: "min(1400px, 96vw)" }}>
+      <button
+        type="button"
+        className="secondary"
+        style={{ marginBottom: 12 }}
+        onClick={() => {
+          // Going back keeps the list's filters and sorting when we came from it.
+          const fromList = document.referrer && new URL(document.referrer).origin === window.location.origin && new URL(document.referrer).pathname === "/";
+          if (fromList) router.back(); else router.push("/");
+        }}
+      >
+        ← Back to list
+      </button>
       <h1 style={{ marginBottom: 8 }}>{setup.name}</h1>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: 16 }}>
         <CriticalityBadge level={setup.criticality} />
@@ -237,9 +249,6 @@ export default function SetupDetailsClient({ setup, prompt, diagram: initialDiag
             <button>✏️ Edit</button>
           </Link>
         )}
-        <Link href="/">
-          <button className="secondary">← Back</button>
-        </Link>
         {isAdmin && (
           <button type="button" disabled={isCloning} onClick={handleClone}>
             {isCloning ? "Cloning..." : "⧉ Clone"}
