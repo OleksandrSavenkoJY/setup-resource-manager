@@ -99,3 +99,29 @@ The tests use a temporary SQLite database.
 ## Notes
 - After first deployment on a fresh database, default device types are seeded; on an existing database add new types (e.g. "Antenna", "Attenuator") in the type manager.
 
+
+## MCP server (Copilot CLI)
+
+`scripts/srm_mcp.py` lets Copilot CLI (or any MCP client) query SRM: `list_setups` (filters: name/tag, free/in use, criticality), `get_setup`, and, only with an admin login, `reserve_setup` / `release_setup`. It runs on the user's machine and talks to SRM over its normal address, so no domain or HTTPS is needed; the machine only has to reach SRM on port 8080.
+
+```bash
+pip install "mcp<2"
+```
+
+Add it to `~/.copilot/mcp-config.json` (or use `/mcp add` in Copilot CLI):
+
+```json
+{
+  "mcpServers": {
+    "srm": {
+      "type": "local",
+      "command": "python",
+      "args": ["/path/to/setup-resource-manager/scripts/srm_mcp.py"],
+      "env": { "SRM_URL": "http://<srm-pc-ip>:8080" },
+      "tools": ["*"]
+    }
+  }
+}
+```
+
+Without `SRM_USER` / `SRM_PASSWORD` it is read-only (guest). To allow reserving, add the admin credentials to `env`; keep that file private.
