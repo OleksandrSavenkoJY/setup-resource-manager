@@ -125,8 +125,8 @@ export async function logout() {
   });
 }
 
-export async function downloadExport(ids: number[], items: string[], scope: string) {
-  const query = new URLSearchParams({ items: items.join(","), scope });
+export async function downloadExport(ids: number[], items: string[]) {
+  const query = new URLSearchParams({ items: items.join(",") });
   if (ids.length) query.set("ids", ids.join(","));
   const res = await fetch(`/api/export?${query}`, { cache: "no-store" });
   if (!res.ok) {

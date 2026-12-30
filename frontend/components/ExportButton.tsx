@@ -7,12 +7,6 @@ import { useCurrentUser } from "@/lib/useCurrentUser";
 
 type SetupRef = { id: number; name: string };
 
-const SCOPES = [
-  { value: "setups", label: "Setups + devices" },
-  { value: "connections", label: "Setups + devices + connections" },
-  { value: "full", label: "Setups + devices + connections + schema image" },
-];
-
 const row = { display: "flex", gap: 8, alignItems: "center", margin: 0 } as const;
 const box = { width: 16, height: 16, margin: 0, padding: 0, flexShrink: 0 } as const;
 
@@ -21,7 +15,6 @@ export default function ExportButton({ setups, fixed = false, label = "Export" }
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<number[]>([]);
   const [items, setItems] = useState<string[]>(["data"]);
-  const [scope, setScope] = useState("full");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -43,7 +36,7 @@ export default function ExportButton({ setups, fixed = false, label = "Export" }
     setBusy(true);
     setError("");
     try {
-      await downloadExport(ids, items, scope);
+      await downloadExport(ids, items);
       setOpen(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Export failed");
@@ -101,15 +94,8 @@ export default function ExportButton({ setups, fixed = false, label = "Export" }
             <b>What to export</b>
             <label style={row}>
               <input type="checkbox" style={box} checked={items.includes("data")} onChange={() => toggleItem("data")} />
-              Data (Excel .xlsx)
+              Excel: description, devices, schema and location (.xlsx)
             </label>
-            {items.includes("data") && (
-              <select value={scope} onChange={(e) => setScope(e.target.value)} style={{ marginLeft: 24, marginTop: 0, marginBottom: 0, width: "auto" }}>
-                {SCOPES.map((s) => (
-                  <option key={s.value} value={s.value}>{s.label}</option>
-                ))}
-              </select>
-            )}
             <label style={row}>
               <input type="checkbox" style={box} checked={items.includes("png")} onChange={() => toggleItem("png")} />
               Schema as image (.png)
@@ -129,7 +115,7 @@ export default function ExportButton({ setups, fixed = false, label = "Export" }
               Office location (map with marker, .png)
             </label>
             <small style={{ opacity: 0.7 }}>
-              One file is downloaded as is; several files come as a .zip. Schemas that were not generated yet are generated now, which can take a while for many setups.
+              One file is downloaded as is; several files come as a .zip. In the Excel file every setup gets its own sheet. Schemas that were not generated yet are generated now, which can take a while for many setups.
             </small>
             {error && <p style={{ color: "#dc2626", margin: 0 }}>{error}</p>}
             <div style={{ display: "flex", gap: 8 }}>

@@ -535,7 +535,6 @@ def _current_diagram(db: Session, setup_id: int) -> models.SetupDiagram:
 def export_bundle(
     ids: str = Query("", description="Comma-separated setup ids; empty means all setups"),
     items: str = Query("data", description="Comma-separated: data, png, drawio, photo, location"),
-    scope: str = Query("full", pattern="^(setups|connections|full)$"),
     db: Session = Depends(get_db),
     user: models.User = Depends(get_current_user),
 ):
@@ -560,14 +559,13 @@ def export_bundle(
     single = len(setups) == 1
     files: list[tuple[str, bytes, str]] = []  # (name inside the archive, content, media type)
 
+    office_row = db.get(models.OfficeMap, 1) if ("data" in wanted or "location" in wanted) else None
     if "data" in wanted:
-        if single:
-            s = setups[0]
-            files.append((f"{s.id}_{exporter.safe_name(s.name)}.xlsx", exporter.build_single_xlsx(s), XLSX_MIME))
-        else:
-            files.append((f"setups-{scope}.xlsx", exporter.build_xlsx(setups, scope), XLSX_MIME))
+        schemas = {s.id: _current_diagram(db, s.id).svg for s in setups}
+        name = f"{setups[0].id}_{exporter.safe_name(setups[0].name)}.xlsx" if single else "setups.xlsx"
+        files.append((name, exporter.build_workbook(setups, schemas, office_row.data if office_row else None), XLSX_MIME))
 
-    office = db.get(models.OfficeMap, 1) if "location" in wanted else None
+    office = office_row if "location" in wanted else None
     for s in setups:
         base = f"{s.id}_{exporter.safe_name(s.name)}"
         place = (lambda suffix, ext: f"{base}_{suffix}.{ext}") if single else (lambda suffix, ext: f"{base}/{suffix}.{ext}")
